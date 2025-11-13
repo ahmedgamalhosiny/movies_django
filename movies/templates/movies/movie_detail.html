@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ movie.title }}</title>
+  </head>
+  <body>
+    <h1>{{ movie.title }}</h1>
+    <p>Genres: {{ movie.genres }}</p>
+    <p>
+      Average rating: {{ avg_rating|default:0|floatformat:1 }} ({{ rating_count
+      }})
+    </p>
+    <h2>Ratings</h2>
+    <ul>
+      {% for r in ratings %}
+      <li>{{ r.user.username }}: {{ r.rating }}</li>
+      {% empty %}
+      <li>No ratings yet.</li>
+      {% endfor %}
+    </ul>
+    <h2>Tags</h2>
+    <ul>
+      {% for t in tags %}
+      <li>{{ t.user.username }}: {{ t.tag }}</li>
+      {% empty %}
+      <li>No tags.</li>
+      {% endfor %}
+    </ul>
+    <p><a href="{% url 'movies:movie_list' %}">Back to list</a></p>
+  </body>
+</html>

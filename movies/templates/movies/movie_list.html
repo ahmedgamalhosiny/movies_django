@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Movies</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 900px;
+        margin: 2rem auto;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #eee;
+      }
+      .pagination {
+        margin-top: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Movies</h1>
+    <form method="get">
+      <label
+        >Filter by genre:
+        <input type="text" name="genre" value="{{ genre_filter }}" />
+      </label>
+      <button type="submit">Filter</button>
+    </form>
+
+    <ul>
+      {% for item in movie_data %}
+      <li>
+        <a href="{% url 'movies:movie_detail' movie_id=item.movie.movie_id %}"
+          >{{ item.movie.title }}</a
+        >
+        — Avg: {{ item.avg_rating|floatformat:1 }} ({{ item.rating_count }}
+        ratings) {% if item.imdb_id %} — IMDB: {{ item.imdb_id }}{% endif %}
+      </li>
+      {% empty %}
+      <li>No movies found.</li>
+      {% endfor %}
+    </ul>
+
+    <div class="pagination">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}">Previous</a>
+      {% endif %} Page {{ page_obj.number }} of {{ paginator.num_pages }} {% if
+      page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}">Next</a>
+      {% endif %}
+    </div>
+  </body>
+</html>
+<li>No movies found.</li>
