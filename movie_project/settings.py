@@ -108,10 +108,31 @@ WSGI_APPLICATION = 'movie_project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# LAB 2 REQUIREMENT: CONN_MAX_AGE Configuration
+# ------------------------------------------------
+# CONN_MAX_AGE controls database connection persistence:
+# - 0 (default): Close connection after each request (low performance)
+# - N seconds: Keep connection alive for N seconds (better performance)
+# - None: Keep connection alive indefinitely (best performance, but can cause issues)
+#
+# Benefits of CONN_MAX_AGE > 0:
+# - Reduces connection overhead (no need to reconnect for each request)
+# - Improves response time for subsequent requests
+# - Reduces database server load
+#
+# Trade-offs:
+# - Uses more database connections (one per worker/thread)
+# - Can hit max_connections limit on database server
+# - Stale connections if database restarts
+# ------------------------------------------------
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'CONN_MAX_AGE': 600,  # Keep connections alive for 10 minutes (600 seconds)
+        # 'CONN_MAX_AGE': 0,  # Default: close after each request (for comparison)
+        # 'CONN_MAX_AGE': None,  # Keep alive indefinitely (not recommended for production)
     }
 }
 

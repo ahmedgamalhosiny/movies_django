@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Lab 2 ORM Demo</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+      }
+      h1 {
+        color: #2c3e50;
+        border-bottom: 3px solid #3498db;
+        padding-bottom: 0.5rem;
+      }
+      h2 {
+        color: #34495e;
+        margin-top: 2rem;
+      }
+      .message {
+        background: #e8f5e9;
+        border-left: 4px solid #4caf50;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+      .note {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 0.75rem;
+        text-align: left;
+      }
+      th {
+        background: #3498db;
+        color: white;
+      }
+      tr:nth-child(even) {
+        background: #f2f2f2;
+      }
+      code {
+        background: #f4f4f4;
+        padding: 0.2rem 0.4rem;
+        border-radius: 3px;
+        font-family: "Courier New", monospace;
+      }
+      pre {
+        background: #2c3e50;
+        color: #ecf0f1;
+        padding: 1rem;
+        border-radius: 5px;
+        overflow-x: auto;
+      }
+      .nav {
+        background: #34495e;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        border-radius: 5px;
+      }
+      .nav a {
+        color: white;
+        text-decoration: none;
+        margin-right: 1rem;
+        padding: 0.5rem 1rem;
+        background: #3498db;
+        border-radius: 3px;
+        display: inline-block;
+        margin-bottom: 0.5rem;
+      }
+      .nav a:hover {
+        background: #2980b9;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <a href="{% url 'movies:movie_list' %}">← Back to Movies</a>
+      <a href="{% url 'movies:lab2_f_expression' %}">F() Expression</a>
+      <a href="{% url 'movies:lab2_only_defer' %}">only() / defer()</a>
+      <a href="{% url 'movies:lab2_values' %}">values() / values_list()</a>
+      <a href="{% url 'movies:lab2_q_expression' %}">Q() Expression</a>
+      <a href="{% url 'movies:lab2_index_performance' %}">Index Performance</a>
+    </div>
+
+    <h1>Lab 2 (ORM II) - Django ORM Optimization Demos</h1>
+
+    {% if message %}
+    <div class="message"><strong>✓ Result:</strong> {{ message }}</div>
+    {% endif %} {% if note %}
+    <div class="note"><strong>⚠ Note:</strong> {{ note }}</div>
+    {% endif %} {% if updated_count %}
+    <h2>F() Expression Demo Results</h2>
+    <p>
+      Updated <strong>{{ updated_count }}</strong> ratings using a single SQL
+      UPDATE statement.
+    </p>
+
+    {% if movies_with_lower_movie_id %}
+    <h3>Movies where movie_id < id (using F() in filter)</h3>
+    <table>
+      <tr>
+        <th>ID</th>
+        <th>Movie ID</th>
+        <th>Title</th>
+      </tr>
+      {% for movie in movies_with_lower_movie_id %}
+      <tr>
+        <td>{{ movie.id }}</td>
+        <td>{{ movie.movie_id }}</td>
+        <td>{{ movie.title }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% endif %} {% if only_data %}
+    <h2>only() Method Results</h2>
+    <p>
+      Loaded only 'title' and 'movie_id' fields (efficient for large datasets)
+    </p>
+    <table>
+      <tr>
+        <th>Movie ID</th>
+        <th>Title</th>
+      </tr>
+      {% for item in only_data %}
+      <tr>
+        <td>{{ item.movie_id }}</td>
+        <td>{{ item.title }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% if defer_data %}
+    <h2>defer() Method Results</h2>
+    <p>
+      Loaded all fields EXCEPT 'genres' (useful for deferring large text fields)
+    </p>
+    <table>
+      <tr>
+        <th>Movie ID</th>
+        <th>Title</th>
+      </tr>
+      {% for item in defer_data %}
+      <tr>
+        <td>{{ item.movie_id }}</td>
+        <td>{{ item.title }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% if movies_dict %}
+    <h2>values() - Returns Dictionaries</h2>
+    <table>
+      <tr>
+        <th>Movie ID</th>
+        <th>Title</th>
+        <th>Genres</th>
+      </tr>
+      {% for movie in movies_dict %}
+      <tr>
+        <td>{{ movie.movie_id }}</td>
+        <td>{{ movie.title }}</td>
+        <td>{{ movie.genres }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% if movies_with_stats %}
+    <h2>values() with Annotations</h2>
+    <table>
+      <tr>
+        <th>Movie ID</th>
+        <th>Title</th>
+        <th>Avg Rating</th>
+        <th>Rating Count</th>
+      </tr>
+      {% for movie in movies_with_stats %}
+      <tr>
+        <td>{{ movie.movie_id }}</td>
+        <td>{{ movie.title }}</td>
+        <td>{{ movie.avg_rating|floatformat:2 }}</td>
+        <td>{{ movie.rating_count }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% if movies_tuples %}
+    <h2>values_list() - Returns Tuples</h2>
+    <table>
+      <tr>
+        <th>Movie ID</th>
+        <th>Title</th>
+      </tr>
+      {% for movie_id, title in movies_tuples %}
+      <tr>
+        <td>{{ movie_id }}</td>
+        <td>{{ title }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% if movie_titles %}
+    <h2>values_list(flat=True) - Flat List</h2>
+    <ul>
+      {% for title in movie_titles %}
+      <li>{{ title }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %} {% if action_or_adventure %}
+    <h2>Q() Expression: Action OR Adventure</h2>
+    <table>
+      <tr>
+        <th>Movie ID</th>
+        <th>Title</th>
+        <th>Genres</th>
+      </tr>
+      {% for movie in action_or_adventure %}
+      <tr>
+        <td>{{ movie.movie_id }}</td>
+        <td>{{ movie.title }}</td>
+        <td>{{ movie.genres }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% if action_and_adventure %}
+    <h2>Q() Expression: Action AND Adventure</h2>
+    <table>
+      <tr>
+        <th>Movie ID</th>
+        <th>Title</th>
+        <th>Genres</th>
+      </tr>
+      {% for movie in action_and_adventure %}
+      <tr>
+        <td>{{ movie.movie_id }}</td>
+        <td>{{ movie.title }}</td>
+        <td>{{ movie.genres }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% if not_horror %}
+    <h2>Q() Expression: NOT Horror</h2>
+    <table>
+      <tr>
+        <th>Movie ID</th>
+        <th>Title</th>
+        <th>Genres</th>
+      </tr>
+      {% for movie in not_horror %}
+      <tr>
+        <td>{{ movie.movie_id }}</td>
+        <td>{{ movie.title }}</td>
+        <td>{{ movie.genres }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %} {% if results %}
+    <h2>Index Performance Comparison</h2>
+    <table>
+      <tr>
+        <th>Test</th>
+        <th>Field</th>
+        <th>Count</th>
+        <th>Total Time</th>
+        <th>Query Time</th>
+        <th>Queries</th>
+      </tr>
+      {% for key, result in results.items %}
+      <tr>
+        <td><strong>{{ key }}</strong></td>
+        <td>{{ result.field }}</td>
+        <td>{{ result.count }}</td>
+        <td>{{ result.total_time }}</td>
+        <td>{{ result.query_time }}</td>
+        <td>{{ result.num_queries }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <h3>SQL Queries</h3>
+    {% for key, result in results.items %}
+    <h4>{{ key }}</h4>
+    <pre><code>{{ result.sql }}</code></pre>
+    {% endfor %} {% endif %}
+
+    <div
+      style="
+        margin-top: 3rem;
+        padding: 1rem;
+        background: #ecf0f1;
+        border-radius: 5px;
+      "
+    >
+      <h3>📚 Lab 2 Requirements Covered:</h3>
+      <ul>
+        <li>
+          ✅ <strong>F() Expression:</strong> Update fields using database-level
+          operations
+        </li>
+        <li>
+          ✅ <strong>only() / defer():</strong> Load specific fields for better
+          performance
+        </li>
+        <li>
+          ✅ <strong>values() / values_list():</strong> Get raw data without
+          model instances
+        </li>
+        <li>
+          ✅ <strong>Q() Expression:</strong> Complex filtering with AND, OR,
+          NOT logic
+        </li>
+        <li>
+          ✅ <strong>Database Indexes:</strong> Added to models for better query
+          performance
+        </li>
+        <li>
+          ✅ <strong>CONN_MAX_AGE:</strong> Configured in settings.py (600
+          seconds)
+        </li>
+      </ul>
+    </div>
+  </body>
+</html>
